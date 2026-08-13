@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>비밀친구 매칭</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg: #F7F5F1;
+    --surface: #FFFFFF;
+    --surface-alt: #EFEBE4;
+    --text: #1F1B16;
+    --text-secondary: #6B6357;
+    --border: #E3DED4;
+    --accent: #C96442;
+    --accent-hover: #B24F30;
+    --accent-soft: #F1E3DB;
+    --success: #2F7D5E;
+    --danger: #B3432B;
+  }
+
+  *, *::before, *::after{ box-sizing: border-box; }
+
+  html{ -webkit-text-size-adjust: 100%; }
+
+  body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Pretendard Variable', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3{
+    font-family: 'Plus Jakarta Sans', 'Pretendard Variable', sans-serif;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+
+  h1{ font-size: 24px; font-weight: 700; }
+
+  p{ margin: 0 0 12px; }
+
+  button, input, select{ font-family: inherit; font-size: 16px; }
+
+  button{ cursor: pointer; }
+  button:disabled{ cursor: not-allowed; opacity: 0.5; }
+
+  a{ color: var(--accent); }
+
+  .visually-hidden{
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+
+  .app-header{
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 28px 24px 8px;
+  }
+
+  .brand{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+  }
+
+  .brand-title{
+    font-family: 'Plus Jakarta Sans', 'Pretendard Variable', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--text);
+  }
+
+  .app-nav{
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 24px 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-btn{
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 4px;
+    min-height: 44px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 14px;
+    transition: color 200ms ease, border-color 200ms ease;
+  }
+
+  .nav-btn:hover{ color: var(--text); }
+
+  .nav-btn.active{
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .nav-btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .btn:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .app-main{
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 24px 64px;
+  }
+
+  .screen{
+    animation: fade-in 200ms ease;
+  }
+
+  @keyframes fade-in{
+    from{ opacity: 0; transform: translateY(4px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .muted{ color: var(--text-secondary); }
+
+  .hint{
+    background: var(--surface-alt);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .hint-warning{
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+  }
+
+  .badge{
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+
+  .add-form{
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .add-form input{
+    flex: 1;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .add-form input:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 150ms ease;
+  }
+
+  .btn:active{ transform: scale(0.98); }
+
+  .btn-primary{
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover:not(:disabled){ background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-large{
+    width: 100%;
+    min-height: 52px;
+    font-size: 16px;
+    margin: 12px 0;
+  }
+
+  .btn-secondary{
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .btn-secondary:hover{ background: var(--surface-alt); }
+
+  .btn-danger{
+    background: var(--surface);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  .btn-danger:hover{ background: var(--accent-soft); }
+
+  .student-list{
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .student-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 2px rgba(31,27,22,.06);
+  }
+
+  .student-name{ font-weight: 500; }
+
+  .icon-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .icon-btn:hover{ background: var(--accent-soft); color: var(--danger); }
+  .icon-btn.danger{ color: var(--danger); }
+
+  .toolbar{
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 8px;
+  }
+
+  .status{
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .status-success{ color: var(--success); font-weight: 600; }
+
+  .field-label{
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .select{
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .reveal-card{
+    width: 100%;
+    max-width: 320px;
+    min-height: 180px;
+    margin: 28px auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    box-shadow: 0 1px 2px rgba(31,27,22,.06);
+    transition: transform 200ms ease, background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+  }
+
+  .reveal-card:active{ transform: scale(0.97); }
+
+  .reveal-card.is-revealed{
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+    animation: card-pop 300ms ease;
+  }
+
+  @keyframes card-pop{
+    0%{ transform: scale(0.92); opacity: 0.5; }
+    100%{ transform: scale(1); opacity: 1; }
+  }
+
+  .reveal-card-name{
+    font-family: 'Plus Jakarta Sans', 'Pretendard Variable', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .reveal-card-sub, .reveal-card-hint{
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .admin-table{
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .admin-table th, .admin-table td{
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .admin-table th{
+    background: var(--surface-alt);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .admin-table tbody tr:nth-child(even){ background: var(--surface-alt); }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  @media (max-width: 480px){
+    .add-form{ flex-direction: column; }
+    .btn-large{ font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+  <div id="root" data-testid="root"></div>
+
+  <script>
+    var STORAGE_KEY = 'secretFriendMatch_v1';
+
+    var ICONS = {
+      lock: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>',
+      trash: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>',
+      question: '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 1 1 5.83 1c0 2-3 2-3 4"></path><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+      download: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+      upload: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>'
+    };
+
+    var state = {
+      screen: 'roster',
+      students: [],
+      matches: {},
+      revealStudentId: null,
+      revealed: false
+    };
+
+    var revealTimer = null;
+    var idCounter = 0;
+
+    function uid(){
+      idCounter += 1;
+      return 's_' + Date.now().toString(36) + '_' + idCounter + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, function(c){
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function loadState(){
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.matches = (parsed.matches && typeof parsed.matches === 'object') ? parsed.matches : {};
+        }
+      } catch (e) {
+        state.students = [];
+        state.matches = {};
+      }
+    }
+
+    function persist(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ students: state.students, matches: state.matches }));
+    }
+
+    function clearRevealTimer(){
+      if (revealTimer){
+        clearTimeout(revealTimer);
+        revealTimer = null;
+      }
+    }
+
+    function addStudent(name){
+      var trimmed = (name || '').trim();
+      if (!trimmed) return null;
+      var student = { id: uid(), name: trimmed };
+      state.students.push(student);
+      state.matches = {};
+      persist();
+      render();
+      return student;
+    }
+
+    function deleteStudent(id){
+      state.students = state.students.filter(function(s){ return s.id !== id; });
+      state.matches = {};
+      if (state.revealStudentId === id){
+        state.revealStudentId = null;
+        state.revealed = false;
+      }
+      persist();
+      render();
+    }
+
+    function shuffle(arr){
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    function generateMatching(students){
+      var ids = students.map(function(s){ return s.id; });
+      var best = null;
+      var bestMutual = Infinity;
+      for (var attempt = 0; attempt < 300; attempt++){
+        var shuffled = shuffle(ids);
+        var selfConflict = false;
+        for (var i = 0; i < ids.length; i++){
+          if (shuffled[i] === ids[i]){ selfConflict = true; break; }
+        }
+        if (selfConflict) continue;
+        var mapping = {};
+        ids.forEach(function(id, idx){ mapping[id] = shuffled[idx]; });
+        var mutualCount = 0;
+        ids.forEach(function(id){
+          if (mapping[mapping[id]] === id) mutualCount++;
+        });
+        if (mutualCount < bestMutual){
+          best = mapping;
+          bestMutual = mutualCount;
+          if (mutualCount === 0) break;
+        }
+      }
+      return best;
+    }
+
+    function runMatch(){
+      if (state.students.length < 3) return false;
+      var mapping = generateMatching(state.students);
+      if (!mapping) return false;
+      state.matches = mapping;
+      state.revealStudentId = null;
+      state.revealed = false;
+      persist();
+      render();
+      return true;
+    }
+
+    function handleRunMatchClick(){
+      var hasExisting = Object.keys(state.matches).length > 0;
+      if (hasExisting){
+        if (!confirm('기존 매칭 결과가 사라지고 새로 뽑습니다. 계속할까요?')) return;
+      }
+      runMatch();
+    }
+
+    function selectRevealStudent(id){
+      clearRevealTimer();
+      state.revealStudentId = id || null;
+      state.revealed = false;
+      render();
+    }
+
+    function revealCard(){
+      if (!state.revealStudentId) return;
+      if (!state.matches[state.revealStudentId]) return;
+      state.revealed = true;
+      render();
+      clearRevealTimer();
+      revealTimer = setTimeout(function(){
+        state.revealed = false;
+        render();
+      }, 5000);
+    }
+
+    function hideCard(){
+      clearRevealTimer();
+      state.revealed = false;
+      render();
+    }
+
+    function resetAll(){
+      clearRevealTimer();
+      state = { screen: 'roster', students: [], matches: {}, revealStudentId: null, revealed: false };
+      persist();
+      render();
+    }
+
+    function handleResetClick(){
+      if (confirm('정말 모든 학생 명단과 매칭 결과를 삭제할까요? 이 작업은 되돌릴 수 없어요.')){
+        resetAll();
+      }
+    }
+
+    function exportJSON(){
+      var data = JSON.stringify({ students: state.students, matches: state.matches }, null, 2);
+      var blob = new Blob([data], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'secret-friend-match-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleImportFile(file){
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(){
+        try {
+          var parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.students)) throw new Error('invalid');
+          state.students = parsed.students
+            .filter(function(s){ return s && s.id && s.name; })
+            .map(function(s){ return { id: String(s.id), name: String(s.name) }; });
+          state.matches = (parsed.matches && typeof parsed.matches === 'object') ? parsed.matches : {};
+          state.revealStudentId = null;
+          state.revealed = false;
+          persist();
+          render();
+        } catch (e){
+          alert('올바른 백업 파일이 아니에요.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function navButton(screen, label){
+      var active = state.screen === screen;
+      return '<button type="button" class="nav-btn ' + (active ? 'active' : '') + '" data-action="set-screen" data-screen="' + screen + '" data-testid="nav-btn-' + screen + '" id="nav-btn-' + screen + '">' + label + '</button>';
+    }
+
+    function renderHeader(){
+      return '' +
+        '<header class="app-header">' +
+          '<div class="brand">' + ICONS.lock + '<span class="brand-title">비밀친구</span></div>' +
+        '</header>' +
+        '<nav class="app-nav" data-testid="app-nav">' +
+          navButton('roster', '명단 관리') +
+          navButton('match', '매칭하기') +
+          navButton('reveal', '내 비밀친구') +
+          navButton('admin', '관리자') +
+        '</nav>';
+    }
+
+    function renderRosterScreen(){
+      var count = state.students.length;
+      var rows = state.students.map(function(s){
+        return '' +
+          '<li class="student-row" data-testid="student-row-' + s.id + '" id="student-row-' + s.id + '">' +
+            '<span class="student-name">' + escapeHtml(s.name) + '</span>' +
+            '<button type="button" class="icon-btn danger" data-action="delete-student" data-id="' + s.id + '" data-testid="delete-student-btn-' + s.id + '" aria-label="' + escapeHtml(s.name) + ' 삭제">' + ICONS.trash + '</button>' +
+          '</li>';
+      }).join('');
+      return '' +
+        '<section class="screen" data-testid="screen-roster" id="screen-roster">' +
+          '<h1>학생 명단</h1>' +
+          '<form class="add-form" data-testid="add-student-form" id="add-student-form">' +
+            '<input type="text" id="student-name-input" data-testid="student-name-input" placeholder="학생 이름" autocomplete="off" maxlength="20" required />' +
+            '<button type="submit" class="btn btn-primary" data-testid="add-student-btn" id="add-student-btn">추가</button>' +
+          '</form>' +
+          '<div class="badge" data-testid="student-count-badge" id="student-count-badge">총 ' + count + '명</div>' +
+          (count === 0
+            ? '<p class="hint" data-testid="roster-empty-hint" id="roster-empty-hint">아직 등록된 학생이 없어요.</p>'
+            : '<ul class="student-list" data-testid="student-list" id="student-list">' + rows + '</ul>') +
+          '<div class="toolbar">' +
+            '<button type="button" class="btn btn-secondary" data-action="export-json" data-testid="export-btn" id="export-btn">' + ICONS.download + ' 내보내기</button>' +
+            '<label class="btn btn-secondary" for="import-input">' + ICONS.upload + ' 불러오기' +
+              '<input type="file" id="import-input" data-testid="import-input" accept="application/json" class="visually-hidden" />' +
+            '</label>' +
+            '<button type="button" class="btn btn-danger" data-action="reset-all" data-testid="reset-all-btn" id="reset-all-btn">전체 초기화</button>' +
+          '</div>' +
+        '</section>';
+    }
+
+    function renderMatchScreen(){
+      var count = state.students.length;
+      var matched = Object.keys(state.matches).length > 0;
+      var disabled = count < 3;
+      var btnLabel = matched ? '다시 뽑기' : '비밀친구 뽑기';
+      return '' +
+        '<section class="screen" data-testid="screen-match" id="screen-match">' +
+          '<h1>매칭하기</h1>' +
+          '<p class="muted">현재 등록된 학생: <strong data-testid="match-student-count" id="match-student-count">' + count + '</strong>명</p>' +
+          (count < 3 ? '<p class="hint hint-warning" data-testid="match-min-hint" id="match-min-hint">최소 3명 이상 등록해야 매칭할 수 있어요.</p>' : '') +
+          '<button type="button" class="btn btn-primary btn-large" data-action="run-match" data-testid="run-match-btn" id="run-match-btn"' + (disabled ? ' disabled' : '') + '>' + btnLabel + '</button>' +
+          '<p class="status ' + (matched ? 'status-success' : '') + '" data-testid="match-status" id="match-status">' + (matched ? '매칭이 완료됐어요! "내 비밀친구" 탭에서 확인해보세요.' : '아직 매칭하지 않았어요.') + '</p>' +
+        '</section>';
+    }
+
+    function renderRevealScreen(){
+      var matched = Object.keys(state.matches).length > 0;
+      if (!matched){
+        return '' +
+          '<section class="screen" data-testid="screen-reveal" id="screen-reveal">' +
+            '<h1>내 비밀친구</h1>' +
+            '<p class="hint hint-warning" data-testid="reveal-no-match-hint" id="reveal-no-match-hint">아직 매칭 결과가 없어요. 먼저 "매칭하기" 탭에서 매칭을 실행해주세요.</p>' +
+          '</section>';
+      }
+      var options = state.students.map(function(s){
+        return '<option value="' + s.id + '"' + (state.revealStudentId === s.id ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>';
+      }).join('');
+      var friendId = state.revealStudentId ? state.matches[state.revealStudentId] : null;
+      var friend = friendId ? state.students.find(function(s){ return s.id === friendId; }) : null;
+      var cardRevealed = state.revealed && friend;
+      var cardHtml = '';
+      if (state.revealStudentId){
+        cardHtml = '' +
+          '<button type="button" class="reveal-card ' + (cardRevealed ? 'is-revealed' : '') + '" id="reveal-card" data-testid="reveal-card" data-action="toggle-reveal" aria-label="비밀친구 확인 카드">' +
+            (cardRevealed
+              ? '<span class="reveal-card-name" id="reveal-card-name" data-testid="reveal-card-name">' + escapeHtml(friend.name) + '</span><span class="reveal-card-sub" data-testid="reveal-card-sub">다시 가리려면 탭하세요</span>'
+              : ICONS.question + '<span class="reveal-card-hint" data-testid="reveal-card-hint" id="reveal-card-hint">탭하여 확인</span>') +
+          '</button>';
+      }
+      return '' +
+        '<section class="screen" data-testid="screen-reveal" id="screen-reveal">' +
+          '<h1>내 비밀친구</h1>' +
+          '<label class="field-label" for="reveal-select">나는 누구인가요?</label>' +
+          '<select id="reveal-select" data-testid="reveal-select" class="select">' +
+            '<option value="">선택해주세요</option>' + options +
+          '</select>' +
+          cardHtml +
+        '</section>';
+    }
+
+    function renderAdminScreen(){
+      var matched = Object.keys(state.matches).length > 0;
+      if (!matched){
+        return '' +
+          '<section class="screen" data-testid="screen-admin" id="screen-admin">' +
+            '<h1>관리자 전체 매칭표</h1>' +
+            '<p class="hint hint-warning" data-testid="admin-no-match-hint" id="admin-no-match-hint">아직 매칭 결과가 없어요.</p>' +
+          '</section>';
+      }
+      var rows = state.students.map(function(s){
+        var friend = state.students.find(function(f){ return f.id === state.matches[s.id]; });
+        return '' +
+          '<tr data-testid="admin-row-' + s.id + '" id="admin-row-' + s.id + '">' +
+            '<td>' + escapeHtml(s.name) + '</td>' +
+            '<td>' + (friend ? escapeHtml(friend.name) : '-') + '</td>' +
+          '</tr>';
+      }).join('');
+      return '' +
+        '<section class="screen" data-testid="screen-admin" id="screen-admin">' +
+          '<h1>관리자 전체 매칭표</h1>' +
+          '<p class="hint" data-testid="admin-warning" id="admin-warning">이 화면은 교사 전용입니다. 학생들에게 공개하지 마세요.</p>' +
+          '<table class="admin-table" data-testid="admin-table" id="admin-table">' +
+            '<thead><tr><th>학생</th><th>비밀친구</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+        '</section>';
+    }
+
+    function render(){
+      var root = document.getElementById('root');
+      var body = '';
+      if (state.screen === 'roster') body = renderRosterScreen();
+      else if (state.screen === 'match') body = renderMatchScreen();
+      else if (state.screen === 'reveal') body = renderRevealScreen();
+      else if (state.screen === 'admin') body = renderAdminScreen();
+      root.innerHTML = renderHeader() + '<main class="app-main" id="app-main" data-testid="app-main">' + body + '</main>';
+    }
+
+    document.addEventListener('click', function(e){
+      var target = e.target.closest ? e.target.closest('[data-action]') : null;
+      if (!target) return;
+      var action = target.getAttribute('data-action');
+      if (action === 'set-screen'){
+        clearRevealTimer();
+        state.screen = target.getAttribute('data-screen');
+        state.revealed = false;
+        render();
+      } else if (action === 'delete-student'){
+        deleteStudent(target.getAttribute('data-id'));
+      } else if (action === 'run-match'){
+        handleRunMatchClick();
+      } else if (action === 'toggle-reveal'){
+        if (state.revealed) hideCard(); else revealCard();
+      } else if (action === 'export-json'){
+        exportJSON();
+      } else if (action === 'reset-all'){
+        handleResetClick();
+      }
+    });
+
+    document.addEventListener('submit', function(e){
+      if (e.target && e.target.id === 'add-student-form'){
+        e.preventDefault();
+        var input = document.getElementById('student-name-input');
+        if (input){
+          addStudent(input.value);
+          var refreshedInput = document.getElementById('student-name-input');
+          if (refreshedInput) refreshedInput.focus();
+        }
+      }
+    });
+
+    document.addEventListener('change', function(e){
+      if (e.target && e.target.id === 'reveal-select'){
+        selectRevealStudent(e.target.value || null);
+      } else if (e.target && e.target.id === 'import-input'){
+        var file = e.target.files && e.target.files[0];
+        handleImportFile(file);
+        e.target.value = '';
+      }
+    });
+
+    window.__addStudent = addStudent;
+    window.__deleteStudent = deleteStudent;
+    window.__getState = function(){ return JSON.parse(JSON.stringify(state)); };
+    window.__runMatch = runMatch;
+    window.__setRevealName = function(name){
+      var student = state.students.find(function(s){ return s.name === name; });
+      selectRevealStudent(student ? student.id : null);
+    };
+    window.__revealCard = revealCard;
+    window.__hideCard = hideCard;
+    window.__resetAll = resetAll;
+    window.__setScreen = function(screen){ state.screen = screen; render(); };
+
+    function init(){
+      loadState();
+      render();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

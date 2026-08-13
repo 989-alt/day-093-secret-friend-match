@@ -1,0 +1,13 @@
+{
+  "name": "day-093-secret-friend-match",
+  "version": "1.0.0",
+  "private": true,
+  "description": "비밀친구 매칭 - 학급용 무작위 짝 매칭 웹앱",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "http-server": "^14.1.1"
+  }
+}
